@@ -562,6 +562,7 @@ task Vcf2Pgen {
 set -euo pipefail
 
 plink2 --vcf "~{input_vcf}" \
+  --double-id \
   --threads ~{cpu} \
   --make-pgen \
   --out "~{output_prefix}"
