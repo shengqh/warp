@@ -538,3 +538,59 @@ plink2 \
     File output_fam = "~{output_prefix}.fam"
   }
 }
+
+task Vcf2Pgen {
+  input {
+    File input_vcf
+    File input_vcf_index
+
+    String output_prefix
+
+    Int memory_gb = 20
+    Int cpu = 8
+    Float disk_size_factor = 2.0
+    Int additional_disk_gb = 5
+
+    Int? disk_size_override
+
+    String docker = "shengqh/plink_1.9_2.0:20260526"
+  }
+
+  Int disk_size = select_first([disk_size_override, ceil(disk_size_factor * size(input_vcf, "GB")) + additional_disk_gb])
+
+  command <<<
+set -euo pipefail
+
+plink2 --vcf "~{input_vcf}" \
+  --threads ~{cpu} \
+  --make-pgen \
+  --out "~{output_prefix}"
+
+if [ -f "~{output_prefix}.pgen" ]; then
+  echo "PGEN file created successfully"
+else
+  echo "Error: PGEN file was not created" >&2
+  exit 1
+fi
+
+grep -v "^#" ~{output_prefix}.psam | wc -l | cut -d ' ' -f 1 > num_samples.txt
+grep -v "^#" ~{output_prefix}.pvar | wc -l | cut -d ' ' -f 1 > num_variants.txt
+
+  >>>
+
+  runtime {
+    docker: docker
+    memory: "~{memory_gb} GiB"
+    cpu: cpu
+    disks: "local-disk " + disk_size + " HDD"
+    preemptible: 3
+  }
+
+  output {
+    File output_pgen = "~{output_prefix}.pgen"
+    File output_pvar = "~{output_prefix}.pvar"
+    File output_psam = "~{output_prefix}.psam"
+    Int output_num_samples = read_int("num_samples.txt")
+    Int output_num_variants = read_int("num_variants.txt")
+ }
+}
