@@ -596,3 +596,47 @@ grep -v "^#" ~{output_prefix}.pvar | wc -l | cut -d ' ' -f 1 > num_variants.txt
     Int output_num_variants = read_int("num_variants.txt")
  }
 }
+
+task Plink2PCA {
+  input {
+    File pgen_file
+    File pvar_file
+    File psam_file
+
+    Int n_geno_pcs
+
+    String output_prefix
+
+    Int memory_gb = 20
+    Int cpu = 8
+
+    String docker = "shengqh/plink_1.9_2.0:20260526"
+  }
+
+  Int disk_size = ceil(size([pgen_file, pvar_file, psam_file], "GB")  * 2) + 20
+
+  String pca_file = output_prefix + ".genotype.pca.txt"
+
+  command <<<
+plink2 \
+  --pgen ~{pgen_file} \
+  --pvar ~{pvar_file} \
+  --psam ~{psam_file} \
+  --pca ~{n_geno_pcs} \
+  --out ~{output_prefix}
+
+mv ~{output_prefix}.eigenvec ~{pca_file}
+
+>>>
+
+  runtime {
+    docker: docker
+    preemptible: 1
+    cpu: cpu
+    disks: "local-disk " + disk_size + " HDD"
+    memory: memory_gb + " GiB"
+  }
+  output {
+    File output_pca_file = "~{pca_file}"
+  }
+}
