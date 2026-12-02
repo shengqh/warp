@@ -543,7 +543,7 @@ task Vcf2Pgen {
   input {
     File input_vcf
     File input_vcf_index
-    File? input_psam
+    File? input_psam # include sex information for chrX, must be identical number of samples as input_vcf
 
     String output_prefix
 
