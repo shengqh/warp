@@ -623,6 +623,7 @@ plink2 \
   --pvar ~{pvar_file} \
   --psam ~{psam_file} \
   --pca ~{n_geno_pcs} \
+  --threads ~{cpu} \
   --out ~{output_prefix}
 
 mv ~{output_prefix}.eigenvec ~{pca_file}
