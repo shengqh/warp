@@ -131,7 +131,7 @@ workflows:
 
   - name: VUMCPlink2BedToPgen
     subclass: WDL
-    primaryDescriptorPath: /pipelines/vumc_biostatistics/genotype/VUMCPlink2BedToPgen.wdl
+    primaryDescriptorPath: /pipelines/vumc_biostatistics/format/VUMCPlink2BedToPgen.wdl
 
   - name: VUMCPlink2BedToBgen
     subclass: WDL

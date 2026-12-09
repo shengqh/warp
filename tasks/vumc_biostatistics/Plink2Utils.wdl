@@ -641,3 +641,52 @@ mv ~{output_prefix}.eigenvec ~{pca_file}
     File output_pca_file = "~{pca_file}"
   }
 }
+
+task Plink2BedToPgen {
+  input {
+    File input_bed
+    File input_bim
+    File input_fam
+    String output_prefix
+
+    Boolean double_id = false
+    String? plink2_option
+
+    String docker = "shengqh/plink_1.9_2.0:20260526"
+    Int memory_gb = 20
+  }
+
+  Int disk_size = ceil(size([input_bed, input_bim, input_fam], "GB") * 2) + 20
+
+  command <<<
+    if [[ "~{double_id}" == "false"]]; then
+      awk '{print $1, $2, $2, $2}' ~{input_fam} > update_ids.txt
+      plink2 ~{plink2_option} \
+        --bed ~{input_bed} \
+        --bim ~{input_bim} \
+        --fam ~{input_fam} \
+        --update-ids update_ids.txt \
+        --make-pgen \
+        --out ~{output_prefix}
+    else
+      plink2 ~{plink2_option} \
+        --bed ~{input_bed} \
+        --bim ~{input_bim} \
+        --fam ~{input_fam} \
+        --make-pgen \
+        --out ~{output_prefix}
+    fi
+  >>>
+
+  runtime {
+    docker: docker
+    preemptible: 1
+    disks: "local-disk " + disk_size + " HDD"
+    memory: memory_gb + " GiB"
+  }
+  output {
+    File output_pgen = "~{output_prefix}.pgen"
+    File output_psam = "~{output_prefix}.psam"
+    File output_pvar = "~{output_prefix}.pvar"
+  }
+}
