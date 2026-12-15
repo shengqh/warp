@@ -131,6 +131,8 @@ if 'Flag' in phecode_mapping.columns:  # phecode 1.2 mapping
         "10": "ICD10CM"
     })
     phecode_mapping.drop(columns="Flag", inplace=True)
+else: # phecodeX 1.1 mapping
+    phecode_mapping.rename(columns={"icd": "ICD"}, inplace=True)
 
 merge_keys = ['ICD', 'vocabulary_id']
 for name, df in [('icd_code_file', icd_codes), ('phecode_mapping_file', phecode_mapping)]:
