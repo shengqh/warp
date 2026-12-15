@@ -1,7 +1,6 @@
 {
   "VUMCBuildGWASPhenotypeData.icd_code_file": "/nobackup/h_cqs/shengq2/biovu/megaex/sd_20260831/original_phenotype_data/megaex_sd_20260831_EligibleOnly_code_data_floor_long_format_icd.csv",
-  "VUMCBuildGWASPhenotypeData.file_prefix": "megaex_sd_20260831_EligibleOnly_code_data_floor",
-  "VUMCBuildGWASPhenotypeData.phecode_mapping_file": "/nobackup/h_cqs/shengq2/biovu/meta/phecode_1.2/Phecode_map_v1_2_icd9_icd10cm.csv",
-  "VUMCBuildGWASPhenotypeData.is_phecode_X": "False"
+  "VUMCBuildGWASPhenotypeData.file_prefix": "megaex_sd_20260831_EligibleOnly_code_data_floor_phecode_1_2",
+  "VUMCBuildGWASPhenotypeData.phecode_mapping_file": "/nobackup/h_cqs/shengq2/biovu/meta/phecode_1.2/Phecode_map_v1_2_icd9_icd10cm.csv"
 }
 

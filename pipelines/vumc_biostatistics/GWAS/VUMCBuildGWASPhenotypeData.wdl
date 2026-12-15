@@ -20,7 +20,6 @@ version 1.0
 ## - phecode_mapping_file: Phecode mapping file (CSV), either phecodeX 1.1 or phecode 1.2.
 ##     - https://phewascatalog.org/phewas/_w_2f73a11616c74a7da26d187346fc19f9/data/Phecode_map_v1_2_icd9_icd10cm.csv.zip
 ##     - https://github.com/PheWAS/PhecodeXVocabulary/raw/refs/heads/main/PhecodeX%20(version%201.1)/phecodeX_unrolled_ICD_CM.csv
-## - is_phecode_X: Whether the mapping file is phecodeX; used in the output file names.
 ## - target_gcp_folder: Optional Google Cloud Storage folder path for copying results.
 ##
 ## ### Outputs:
@@ -41,7 +40,6 @@ workflow VUMCBuildGWASPhenotypeData {
     File icd_code_file
 
     File phecode_mapping_file
-    Boolean is_phecode_X
 
     Int memory_gb = 32
     Int disk_gb = 50
@@ -54,7 +52,6 @@ workflow VUMCBuildGWASPhenotypeData {
     file_prefix: "Prefix of the output file names"
     icd_code_file: "Long-format ICD code data file (CSV)"
     phecode_mapping_file: "Phecode mapping file (CSV), either phecodeX or phecode 1.2"
-    is_phecode_X: "Whether the mapping file is phecodeX; used in the output file names"
     memory_gb: "Optional. Memory in GiB for the build task; default is 32"
     disk_gb: "Optional. Disk size in GB for the build task; default is 50"
     docker: "Optional. Docker image used by the build task"
@@ -66,7 +63,6 @@ workflow VUMCBuildGWASPhenotypeData {
       file_prefix = file_prefix,
       icd_code_file = icd_code_file,
       phecode_mapping_file = phecode_mapping_file,
-      is_phecode_X = is_phecode_X,
       memory_gb = memory_gb,
       disk_gb = disk_gb,
       docker = docker
@@ -105,14 +101,11 @@ task BuildGWASPhenotypeData {
     String file_prefix
     File icd_code_file
     File phecode_mapping_file
-    Boolean is_phecode_X
 
     Int memory_gb
     Int disk_gb
     String docker
   }
-
-  String cur_prefix = file_prefix + (if is_phecode_X then ".phecode_X" else ".phecode_12")
 
   command <<<
 set -e
@@ -120,8 +113,6 @@ set -e
 cat <<'CODE' > script.py
 import numpy as np
 import pandas as pd
-
-file_prefix = "~{cur_prefix}"
 
 icd_codes = pd.read_csv("~{icd_code_file}", dtype={'ICD': str, 'vocabulary_id': str})
 phecode_mapping = pd.read_csv("~{phecode_mapping_file}", dtype=str)
@@ -145,15 +136,15 @@ for name, df in [('icd_code_file', icd_codes), ('phecode_mapping_file', phecode_
 
 merged = icd_codes.merge(phecode_mapping, on=merge_keys, how='inner')
 
-merged[['GRID', 'phecode', 'age_at_event']].to_csv("~{cur_prefix}.long.csv", index=False)
+merged[['GRID', 'phecode', 'age_at_event']].to_csv("~{file_prefix}.long.csv", index=False)
 
 # GRID is kept as the index column so rows can be identified
 wide_age = pd.pivot_table(merged, index='GRID', columns='phecode', values='age_at_event', aggfunc='min')
-wide_age.to_csv("~{cur_prefix}.wide_first_age_at_event.csv")
+wide_age.to_csv("~{file_prefix}.wide_first_age_at_event.csv")
 del wide_age
 
 wide = pd.pivot_table(merged[['GRID', 'phecode']], index='GRID', columns='phecode', aggfunc='size', fill_value=0)
-wide.to_csv("~{cur_prefix}.wide.csv")
+wide.to_csv("~{file_prefix}.wide.csv")
 del merged
 
 # 0 stays 0, 1 occurrence -> NA, 2+ occurrences -> 1
@@ -168,15 +159,15 @@ transformed = transformed.drop(columns=['GRID'])
 pheno_cols = [c for c in transformed.columns if c not in ['FID', 'IID']]
 transformed[pheno_cols] = transformed[pheno_cols].astype('Int64')
 
-transformed.to_csv("~{cur_prefix}.binary.txt", index=False, sep="\t", na_rep="NA")
+transformed.to_csv("~{file_prefix}.binary.txt", index=False, sep="\t", na_rep="NA")
 CODE
 
 python3 script.py
 
-md5sum ~{cur_prefix}.long.csv > ~{cur_prefix}.long.csv.md5
-md5sum ~{cur_prefix}.wide_first_age_at_event.csv > ~{cur_prefix}.wide_first_age_at_event.csv.md5
-md5sum ~{cur_prefix}.wide.csv > ~{cur_prefix}.wide.csv.md5
-md5sum ~{cur_prefix}.binary.txt > ~{cur_prefix}.binary.txt.md5
+md5sum ~{file_prefix}.long.csv > ~{file_prefix}.long.csv.md5
+md5sum ~{file_prefix}.wide_first_age_at_event.csv > ~{file_prefix}.wide_first_age_at_event.csv.md5
+md5sum ~{file_prefix}.wide.csv > ~{file_prefix}.wide.csv.md5
+md5sum ~{file_prefix}.binary.txt > ~{file_prefix}.binary.txt.md5
   >>>
 
   runtime {
@@ -187,13 +178,13 @@ md5sum ~{cur_prefix}.binary.txt > ~{cur_prefix}.binary.txt.md5
   }
 
   output {
-    File phecode_long_file = "~{cur_prefix}.long.csv"
-    File phecode_long_file_md5 = "~{cur_prefix}.long.csv.md5"
-    File phecode_wide_first_age_file = "~{cur_prefix}.wide_first_age_at_event.csv"
-    File phecode_wide_first_age_file_md5 = "~{cur_prefix}.wide_first_age_at_event.csv.md5"
-    File phecode_wide_file = "~{cur_prefix}.wide.csv"
-    File phecode_wide_file_md5 = "~{cur_prefix}.wide.csv.md5"
-    File phecode_binary_file = "~{cur_prefix}.binary.txt"
-    File phecode_binary_file_md5 = "~{cur_prefix}.binary.txt.md5"
+    File phecode_long_file = "~{file_prefix}.long.csv"
+    File phecode_long_file_md5 = "~{file_prefix}.long.csv.md5"
+    File phecode_wide_first_age_file = "~{file_prefix}.wide_first_age_at_event.csv"
+    File phecode_wide_first_age_file_md5 = "~{file_prefix}.wide_first_age_at_event.csv.md5"
+    File phecode_wide_file = "~{file_prefix}.wide.csv"
+    File phecode_wide_file_md5 = "~{file_prefix}.wide.csv.md5"
+    File phecode_binary_file = "~{file_prefix}.binary.txt"
+    File phecode_binary_file_md5 = "~{file_prefix}.binary.txt.md5"
   }
 }
