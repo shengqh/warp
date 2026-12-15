@@ -17,7 +17,9 @@ version 1.0
 ## ### Inputs:
 ## - file_prefix: Prefix of the output file names.
 ## - icd_code_file: Long-format ICD code data file (CSV) with GRID, ICD and age_at_event columns.
-## - phecode_mapping_file: Phecode mapping file (CSV), either phecodeX or phecode 1.2.
+## - phecode_mapping_file: Phecode mapping file (CSV), either phecodeX 1.1 or phecode 1.2.
+##     - https://phewascatalog.org/phewas/_w_2f73a11616c74a7da26d187346fc19f9/data/Phecode_map_v1_2_icd9_icd10cm.csv.zip
+##     - https://github.com/PheWAS/PhecodeXVocabulary/raw/refs/heads/main/PhecodeX%20(version%201.1)/phecodeX_unrolled_ICD_CM.csv
 ## - is_phecode_X: Whether the mapping file is phecodeX; used in the output file names.
 ## - target_gcp_folder: Optional Google Cloud Storage folder path for copying results.
 ##
