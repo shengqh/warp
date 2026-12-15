@@ -309,6 +309,10 @@ workflows:
     subclass: WDL
     primaryDescriptorPath: /pipelines/vumc_biostatistics/genotype/VUMCMergePgenFiles.wdl
 
+  - name: VUMCBuildGWASPhenotypeData
+    subclass: WDL
+    primaryDescriptorPath: /pipelines/vumc_biostatistics/GWAS/VUMCBuildGWASPhenotypeData.wdl
+
   - name: VUMCQCFilterAndMergePgen
     subclass: WDL
     primaryDescriptorPath: /pipelines/vumc_biostatistics/GWAS/VUMCQCFilterAndMergePgen.wdl
